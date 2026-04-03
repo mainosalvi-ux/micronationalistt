@@ -1,0 +1,5 @@
+{
+  "name": "MicroNational OS & Browser",
+  "description": "A simulated operating system and browser for micronations, featuring custom @micro.national emails, domain hosting, and a micronation search engine.",
+  "requestFramePermissions": []
+}

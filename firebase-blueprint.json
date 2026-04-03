@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with micronational email",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Email": {
+      "title": "Internal Email",
+      "description": "Messages sent between @micro.national addresses",
+      "type": "object",
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["from", "to", "subject", "body", "timestamp"]
+    },
+    "Site": {
+      "title": "Hosted Site",
+      "description": "Custom HTML content for a micronational domain",
+      "type": "object",
+      "properties": {
+        "domain": { "type": "string" },
+        "html": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["domain", "html", "ownerUid"]
+    },
+    "Micronation": {
+      "title": "Micronation Entry",
+      "description": "Information about a micronation for the search engine",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "flagUrl": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "description"]
+    },
+    "IndexInfo": {
+      "title": "Index Information",
+      "description": "General information displayed on the home page",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "order": { "type": "integer" }
+      },
+      "required": ["title", "content", "order"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles" },
+    "/emails/{emailId}": { "schema": "Email", "description": "Internal messages" },
+    "/sites/{domain}": { "schema": "Site", "description": "Hosted websites" },
+    "/micronations/{id}": { "schema": "Micronation", "description": "Micronation database" },
+    "/index_info/{id}": { "schema": "IndexInfo", "description": "Home page information blocks" }
+  }
+}

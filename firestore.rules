@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: uid
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required, format: email)
+    //   - displayName: string
+    //   - role: string (admin/user)
+    //   - createdAt: string (date-time)
+    //
+    // Collection: emails
+    // Document ID: emailId
+    // Fields:
+    //   - from: string (sender email)
+    //   - to: string (receiver email)
+    //   - subject: string
+    //   - body: string
+    //   - timestamp: string
+    //   - read: boolean
+    //
+    // Collection: sites
+    // Document ID: domain
+    // Fields:
+    //   - domain: string (required)
+    //   - html: string (required)
+    //   - ownerUid: string (required)
+    //   - title: string
+    //   - createdAt: string
+    //
+    // Collection: micronations
+    // Document ID: id
+    // Fields:
+    //   - name: string (required)
+    //   - description: string (required)
+    //   - flagUrl: string
+    //   - websiteUrl: string
+    //   - tags: list
+    //
+    // Collection: index_info
+    // Document ID: id
+    // Fields:
+    //   - title: string (required)
+    //   - content: string (required)
+    //   - order: number (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (
+          request.auth.token.email == "mainosalvi@gmail.com" ||
+          request.auth.token.email == "auralisrepublic@micro.national"
+        );
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    match /emails/{emailId} {
+      allow read: if isAuthenticated() && 
+                    (request.auth.token.email == resource.data.from ||
+                     request.auth.token.email == resource.data.to);
+      allow create: if isAuthenticated() && 
+                    request.auth.token.email == request.resource.data.from;
+      allow update: if isAuthenticated() && 
+                    request.auth.token.email == resource.data.to &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAuthenticated() && 
+                    (request.auth.token.email == resource.data.from ||
+                     request.auth.token.email == resource.data.to);
+    }
+
+    match /sites/{domain} {
+      allow read: if true;
+      allow create: if isAuthenticated() && (request.resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow update, delete: if isAuthenticated() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /micronations/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /index_info/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /test/{id} {
+      allow read: if true;
+    }
+  }
+}
